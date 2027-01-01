@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: If you use this software, formal proof library, or research manuscript collection, please cite
+  it using the metadata below (released under MITNC-1.1).
+type: software
+title: 'THEIA (theia-dynamics): Dynamical Simulation, Non-Invasive Readout, Blind Reconstruction, and
+  Structural Intervention'
+version: 0.1.6
+date-released: '2027-01-01'
+authors:
+- family-names: Phoenix
+  alias: OperatorPhoenix
+  website: https://github.com/OperatorPhoenix
+repository-code: https://github.com/OperatorPhoenix/theia
+url: https://github.com/OperatorPhoenix/open-library
+license-url: https://github.com/OperatorPhoenix/theia/blob/main/LICENSE
+abstract: Standalone Lean 4 and Python engine (`theia-dynamics`) built on `arche-dynamics` for simulating
+  saturating hypergraph dynamics, performing zero-perturbation trajectory readout and blind forest tomography,
+  computing fail-closed ROBDD behavioral quotients, and auditing counterfactual structural interventions.
+keywords:
+- theia
+- dynamical-simulation
+- non-invasive-readout
+- behavioral-bisimulation
+- causal-intervention
+- lean4
+references:
+- type: report
+  title: 'P01: Phase Diagrams, Quorum Latency, Prescribed-Macro Quotients, and Composed Byzantine Consensus
+    in Saturating Multilinear Hypergraphs'
+  authors:
+  - family-names: Phoenix
+    alias: OperatorPhoenix
+    website: https://github.com/OperatorPhoenix
+  year: 2027
+  url: https://github.com/OperatorPhoenix/open-library/blob/main/papers/manuscripts/P01_arche_saturating_hypergraph_dynamics.md
+- type: report
+  title: 'P02: Positive-Cone Clockless Computation'
+  authors:
+  - family-names: Phoenix
+    alias: OperatorPhoenix
+    website: https://github.com/OperatorPhoenix
+  year: 2027
+  url: https://github.com/OperatorPhoenix/open-library/blob/main/papers/manuscripts/P02_clockless_silicon_hardware_and_algorithms.md

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.48.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "theia-dynamics"
+version = "0.1.6"
+description = "THEIA — Dynamical simulation, non-invasive 3-channel readout, blind reconstruction, symbolic quotients & structural intervention built on ARCHĒ (arche-dynamics)."
+readme = "README.md"
+license = "LicenseRef-MITNC-1.1"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = [
+    "THEIA",
+    "ARCHE",
+    "ARCHĒ",
+    "Saturating Hypergraph Dynamics",
+    "non-invasive readout",
+    "tomography",
+    "symbolic quotient",
+]
+dependencies = [
+    "numpy>=1.24",
+    "arche-dynamics>=0.1.6,<0.2",
+]
+
+[project.optional-dependencies]
+cuda = ["cupy"]
+
+[project.scripts]
+theia-dynamics = "theia_dynamics.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OperatorPhoenix/theia"
+Repository = "https://github.com/OperatorPhoenix/theia"
+Issues = "https://github.com/OperatorPhoenix/theia/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["theia_dynamics*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.c", "*.h", "*.json", "*.html", "*.css", "*.js", "*.ico", "*.csv", "*.jsonl", "*.md", "*.txt"]

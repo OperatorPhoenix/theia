@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 220" width="860" height="220">
+  <rect width="860" height="220" rx="10" fill="#131210" stroke="#4f4437" stroke-width="2"/>
+  <text x="26" y="33" fill="#ffd5a1" font-family="Segoe UI, system-ui, sans-serif" font-size="16.5" font-weight="700">Cross-Domain Structural Twins · Different Words, Identical Circuit</text>
+  <text x="26" y="53" fill="#9b8e7b" font-family="Segoe UI, system-ui, sans-serif" font-size="12.5">Systems from separate disciplines collapse onto the same Cost-and-Strain motif, share the same early warning, and need the same repair.</text>
+
+  <!-- Left Twin -->
+  <rect x="24" y="70" width="250" height="128" rx="6" fill="#1a1815" stroke="#c9a259" stroke-dasharray="4,3"/>
+  <text x="38" y="92" fill="#c9a259" font-family="monospace" font-size="11.5" font-weight="700">ECOLOGY · OVER-PUMPED AQUIFER</text>
+  <text x="38" y="116" fill="#ece3d3" font-family="sans-serif" font-size="12">• Fast surface yield looks healthy</text>
+  <text x="38" y="136" fill="#ece3d3" font-family="sans-serif" font-size="12">• Slow water-table stock erodes</text>
+  <text x="38" y="156" fill="#e05a47" font-family="sans-serif" font-size="12">• Wrong medicine: deeper pumps!</text>
+  <text x="38" y="178" fill="#8ec07c" font-family="sans-serif" font-size="12">• Matched repair: extraction cap</text>
+
+  <!-- Center Twin Bridge -->
+  <rect x="296" y="88" width="268" height="92" rx="6" fill="#231c13" stroke="#ff8c2b" stroke-width="1.6"/>
+  <text x="430" y="114" text-anchor="middle" fill="#ffd5a1" font-family="monospace" font-size="12" font-weight="700">IDENTICAL COST-STRAIN MOTIF</text>
+  <text x="430" y="136" text-anchor="middle" fill="#ece3d3" font-family="sans-serif" font-size="12">Slow Foundation Stock (r &lt;&lt; 1)</text>
+  <text x="430" y="154" text-anchor="middle" fill="#ece3d3" font-family="sans-serif" font-size="12">masked by Fast Output Metric</text>
+  <text x="430" y="171" text-anchor="middle" fill="#8ec07c" font-family="monospace" font-size="10.5">Exact Trajectory Drift = 0</text>
+
+  <!-- Right Twin -->
+  <rect x="586" y="70" width="250" height="128" rx="6" fill="#1a1815" stroke="#c9a259" stroke-dasharray="4,3"/>
+  <text x="600" y="92" fill="#c9a259" font-family="monospace" font-size="11.5" font-weight="700">COMMUNITIES · MAINTAINER BURNOUT</text>
+  <text x="600" y="116" fill="#ece3d3" font-family="sans-serif" font-size="12">• Release velocity looks healthy</text>
+  <text x="600" y="136" fill="#ece3d3" font-family="sans-serif" font-size="12">• Core reviewer trust/energy erodes</text>
+  <text x="600" y="156" fill="#e05a47" font-family="sans-serif" font-size="12">• Wrong medicine: crunch sprints!</text>
+  <text x="600" y="178" fill="#8ec07c" font-family="sans-serif" font-size="12">• Matched repair: intake pacing</text>
+</svg>

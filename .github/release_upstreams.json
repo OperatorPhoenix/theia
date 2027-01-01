@@ -1,0 +1,75 @@
+{
+  "all_first_party_dists": [
+    "algebraic-inference",
+    "arche-dynamics",
+    "atlas-whitebox",
+    "economic-networks",
+    "exact-numerics",
+    "formal-mathematics",
+    "genesis-dynamics",
+    "physis-dynamics",
+    "physis-lab",
+    "physis-worlds",
+    "relic-lenses",
+    "sequence-optim",
+    "theia-algorithms",
+    "theia-biophysics",
+    "theia-communities",
+    "theia-dynamics",
+    "theia-silicon",
+    "theia-swarms",
+    "verification-kernel"
+  ],
+  "cli_script": "theia-dynamics",
+  "dist_name": "theia-dynamics",
+  "first_party_upstreams": [
+    {
+      "bare_git_rev": "3cbd3cfec0485488802f16dff85454d3200ad187",
+      "dist_name": "arche-dynamics",
+      "expected_installed_payload_sha256": "b7a7e4df9bca6bfbd093fad570b5e2df7ad77f5631cb7a4421501255858fd30d",
+      "expected_wheel_sha256": "61b4c64b1682ed8beed2a718b7714b2293b57e6c26b8f3dc4bc9e57dd7434653",
+      "py_pkg": "arche_dynamics",
+      "repo": "arche-dynamics",
+      "repository_url": "https://github.com/OperatorPhoenix/arche-dynamics",
+      "version": "0.1.6"
+    }
+  ],
+  "forbidden_collision_dists": [
+    "theia",
+    "physis",
+    "genesis"
+  ],
+  "forbidden_top_level_dirs": [
+    "theia",
+    "physis",
+    "genesis"
+  ],
+  "github_org": "OperatorPhoenix",
+  "has_lean": true,
+  "has_release_manifest": true,
+  "layer": 1,
+  "lean_root": "Theia",
+  "license_spdx": "LicenseRef-MITNC-1.1",
+  "py_pkg": "theia_dynamics",
+  "release_date": "2027-01-01",
+  "repo": "theia",
+  "repository_url": "https://github.com/OperatorPhoenix/theia",
+  "required_wheel_assets": [
+    "theia_dynamics/studio/ui/shell.html",
+    "theia_dynamics/studio/ui/start_here.html",
+    "theia_dynamics/studio/ui/core.css",
+    "theia_dynamics/studio/ui/core_bench.js",
+    "theia_dynamics/studio/ui/theia_icon.ico"
+  ],
+  "schema_version": "open-library-release-upstreams/v3",
+  "smoke_cli_args": [
+    "--help"
+  ],
+  "smoke_module": null,
+  "source_date_epoch": 1798761600,
+  "tier": "core",
+  "trusted_third_party_dists": [
+    "numpy"
+  ],
+  "version": "0.1.6"
+}

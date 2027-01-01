@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>THEIA Studio — Warm-Tungsten Systems Workbench</title>
+<link rel="icon" href="/theia_icon.ico" />
+<style>
+/* THEIA_CORE_CSS */
+/* THEIA_SPOKE_CSS */
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP MECHANICAL CONTROL STRIP -->
+  <div class="topbar">
+    <div class="nameplate" data-tip="THEIA Systems Workbench|Offline exact-rational + 32-bit hardware physics sandbox for history-bearing systems across science, engineering, and institutions."><span class="lamp nixie"></span>THEIA</div>
+    <button class="hot" id="btnStartHereTop" data-tip="Interactive 1-Part-at-a-Time Tour|New here? Dims the screen and introduces the bench one simple part at a time — starting from a single quiet node.">▶ Start Here</button>
+    <button id="btnPresets" data-tip="Presets &amp; Ecosystem Catalog [P]|Browse verified hands-on lessons, starter templates, and installed domain expansion spokes.">Presets &#9662;</button>
+    <button id="btnGuide" data-tip="Field Guide &amp; Lesson Walkthroughs [?]|Step-by-step interactive experiments for the active circuit plus plain-English Basics &amp; Findings.">Guide [?]</button>
+
+    <div class="divider"></div>
+    <span id="transportGroup" style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0">
+      <button class="hot" id="btnStep" data-tip="Step Forward 1 Tick [.]|Advances time by 1 discrete step in both exact fraction math and float32.">Step</button>
+      <button id="btnRun" data-tip="Continuous Run / Stop [Space]|Animates the circuit continuously at 2, 6, or 15 ticks per second.">Run</button>
+      <select id="selHz" data-tip="Animation Speed|Ticks per second while Run is active.">
+        <option value="500">2 Hz</option>
+        <option value="160" selected>6 Hz</option>
+        <option value="65">15 Hz</option>
+      </select>
+      <button id="btnStep10" data-tip="Step x10|Advances 10 ticks with current outside pushes u.">&#215;10</button>
+      <button id="btnDark20" data-tip="Dark Rollout x20 [D]|Sets all outside inputs u = 0 and runs 20 ticks to see which memory latches hold on their own.">Dark &#215;20</button>
+      <button id="btnZero" data-tip="Reset All Levels to 0|Resets every node level z to 0 while keeping your wires and layout intact.">Zero</button>
+      <button id="btnUndo" data-tip="Undo [Ctrl+Z]|Reverts the last step or edit.">&#8630;</button>
+      <button id="btnRedo" data-tip="Redo [Ctrl+Y]|Re-applies an undone change.">&#8631;</button>
+      <div class="nixie-tube nixie-sm" data-tip="Elapsed Ticks|Discrete steps elapsed since the last reset."><span class="nixie-digits" id="nixTick">0000</span></div>
+    </span>
+
+    <div class="divider"></div>
+    <span class="dial-group" data-tip="Wire Gain g (11/32)|How strongly internal wires push relative to resting drag.">g<input type="text" id="inpG" value="11/32" /></span>
+    <span class="dial-group" data-tip="Resting Drag g_L (1/2)|Natural pull back toward 0 when nothing pushes.">g<sub>L</sub><input type="text" id="inpGL" value="1/2" /></span>
+    <span class="dial-group" data-tip="Noise Floor tau (1/1048576)|Microscopic values below tau snap cleanly to 0 so tiny jitter causes zero drift.">&tau;<input type="text" id="inpTau" value="1/1048576" /></span>
+    <span class="dial-group" data-tip="Inertia / Mixing Rate r|Blends previous state with new target (lowering r slows motion without shifting static resting points).">
+      r=<b id="lblRate" style="color:var(--nixie-hot);font-family:var(--mono)">1.00</b>
+      <input type="range" id="rngRate" min="0.05" max="1.00" step="0.01" value="1.00" />
+    </span>
+    <select id="selSched" data-tip="Update Schedule|Jacobi updates all nodes together; Gauss-Seidel updates 0, 1, 2...; Random Async fires random subsets.">
+      <option value="jacobi">Jacobi</option>
+      <option value="gauss_seidel">Gauss-Seidel</option>
+      <option value="random_async">Random Async</option>
+    </select>
+    <span class="dial-group" data-tip="Async Firing Fraction p|Share of nodes updating per tick under asynchronous schedules.">
+      p=<b id="lblPFire" style="color:var(--nixie-hot);font-family:var(--mono)">1.00</b>
+      <input type="range" id="rngPFire" min="0.20" max="1.00" step="0.05" value="1.00" style="width:42px" />
+    </span>
+    <span class="dial-group" data-tip="Analog Wire Mismatch +/-eps|Tests sensitivity to random device tolerance across all wires.">
+      &plusmn;&epsilon;=<b id="lblMismatch" style="color:var(--brass);font-family:var(--mono)">0%</b>
+      <input type="range" id="rngMismatch" min="0" max="0.20" step="0.02" value="0" style="width:40px" />
+    </span>
+
+    <div style="flex:1"></div>
+    <div class="status-plate" id="platePower" data-tip="Standing Circuit Power|Pure non-negative circuits draw 0.0000 W in dark standby, whereas opposing (+1)+(-1) scars burn power continuously."><span class="lamp sage" id="lampPower"></span><span id="txtPower">0.0000 W</span></div>
+    <div class="status-plate" id="plateCone" data-tip="All-Positive Circuit Lamp|Green means only green pushes (+1) and orange brakes (0) — guaranteeing bounded [0, 1) states and unique wire recovery."><span class="lamp sage" id="lampCone"></span><span id="txtCone">s&#8712;{0,+1}</span></div>
+    <div class="status-plate" id="plateRes" data-tip="Exact Accounting Residual|Verifies exact 0/1 rational force balance on every tick alongside 32-bit float parity."><span class="lamp sage" id="lampRes"></span><span id="txtRes">RES 0/1</span></div>
+    <button id="btnDualScreen" data-tip="Dual-Screen Readouts Window|Pops the bottom screens and right rack onto a second live-synced monitor while keeping the schematic full-screen.">Dual Screen &#10697;</button>
+    <button id="btnToggleRack" data-tip="Show / Hide Right Rack [Tab]|Collapses or expands the right-hand instrument rack.">Rack &#9656;</button>
+  </div>
+
+  <!-- DOMAIN SWITCHER BAR -->
+  <div class="domain-strip" id="domainStrip">
+    <span class="domain-label">Lens / Domain:</span>
+    <button class="domain-pill active" data-spoke="all">All Installed</button>
+    <button class="domain-pill" data-spoke="core" data-first-drawer="morph">Core Bench &amp; Systems Zoo</button>
+    <!-- THEIA_SPOKE_PILLS -->
+  </div>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <!-- PRESETS + TEMPLATES + ECOSYSTEM SLIDE-OVER -->
+    <div class="slide-drawer" id="presetDrawer">
+      <div class="drawer-head">
+        <span id="lblPresetHeader">Presets &amp; Ecosystem</span>
+        <div style="display:flex;gap:4px">
+          <button class="sm" id="btnBlank" title="Start from 1 clean node">Blank</button>
+          <button class="sm" id="btnClosePresets">&#10005;</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div class="card" style="margin-bottom:10px">
+          <h4>Build Your Own System (Starter Templates)</h4>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="sm hot" data-tpl="blank_1n">1-Node Blank</button>
+            <button class="sm" data-tpl="team_review_queue">Team &amp; Review Queue</button>
+            <button class="sm" data-tpl="fast_vs_slow_stock">Fast Metric vs. Slow Stock</button>
+            <button class="sm" data-tpl="two_choice_fork">Two-Choice Decision Fork</button>
+            <button class="sm" data-tpl="latch_with_brake">Memory Latch + Reset Brake</button>
+          </div>
+        </div>
+        <div id="presetList"></div>
+        <div class="card" style="margin-top:12px">
+          <h4>THEIA Ecosystem Directory</h4>
+          <div id="ecosystemDirectoryList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUIDE + BASICS + WALKTHROUGH + FINDINGS SLIDE-OVER -->
+    <div class="slide-drawer" id="guideDrawer">
+      <div class="drawer-head">
+        <span>Field Guide &amp; Walkthroughs</span>
+        <button class="sm" id="btnCloseGuide">&#10005;</button>
+      </div>
+      <div class="guide-tabs">
+        <div class="gtab" data-gtab="basics">Start Here</div>
+        <div class="gtab active" data-gtab="walk">Walkthrough</div>
+        <div class="gtab" data-gtab="atlas" id="lblAtlasTab">Findings</div>
+      </div>
+      <div class="drawer-body" id="guideBodyBasics" style="display:none"></div>
+      <div class="drawer-body" id="guideBodyWalk"></div>
+      <div class="drawer-body" id="guideBodyAtlas" style="display:none"></div>
+      <div class="guide-foot" id="guideFoot">
+        <button class="sm" id="btnStepPrev">&#9664; Prev</button>
+        <span id="lblStepProg" style="font-family:var(--mono);font-size:10.5px;color:var(--muted)">Step 1 / 1</span>
+        <button class="sm hot" id="btnStepNext">Next &#9654;</button>
+      </div>
+    </div>
+
+    <!-- PRIMARY STAGE -->
+    <div class="stage">
+      <div class="law-strip">
+        <div id="lawBannerText"><b>THEIA Warm-Tungsten Bench</b> — Click <b>&#9654; Start Here</b> for a 2-minute hands-on tour, or double-click the canvas to add nodes.</div>
+        <div style="display:flex;gap:5px;flex-shrink:0">
+          <button class="sm" id="btnLawWalk" data-tip="Step-by-Step Lesson Walkthrough [?]|Open the guided interactive experiment steps for the circuit currently on the bench.">Walkthrough ?</button>
+          <button class="sm" id="btnCertCores" data-tip="Certify Self-Sustaining Memories|Runs a dark (u = 0) test to mark persistent memory latches with golden dashed halos.">Certify Memories</button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SCHEMATIC CANVAS -->
+      <div class="canvas-bay" id="canvasBay">
+        <div class="canvas-toolbar">
+          <button class="sm hot" id="btnAddNode" data-tip="Add a Node|+ Node (or double-click any empty spot on the canvas).">+ Node</button>
+          <button class="sm" id="btnWireMode" data-tip="Draw a Wire [W]|Click 1, 2, or 3 source nodes (click the same node twice for ^2!), then click Commit or double-click the target node.">Wire [W]</button>
+          <button class="sm" id="btnLayout" data-tip="Auto-Arrange Left-to-Right [L]|Arranges nodes cleanly by signal flow.">Layout [L]</button>
+          <button class="sm" id="btnFit" data-tip="Center &amp; Fit [F]|Centers all nodes neatly inside the view.">Fit [F]</button>
+          <button class="sm" id="btnExportJson" data-tip="Download Circuit File|Saves your current circuit as a portable .json file.">Save</button>
+          <button class="sm" id="btnImportJson" data-tip="Open Circuit File|Loads a saved .json circuit onto the bench.">Load</button>
+          <input type="file" id="fileImportJson" accept=".json" style="display:none" />
+        </div>
+
+        <div class="wire-bar" id="wireBar">
+          <span id="wirePrompt">WIRE MODE: Click 1–3 source nodes, then click Target</span>
+          <select id="wireSign" style="padding:1px 4px;font-size:11px">
+            <option value="1">+1 Green Push</option>
+            <option value="0">0 Orange Brake</option>
+            <option value="-1">-1 Red Pull</option>
+          </select>
+          <input type="number" id="wireMult" value="4" min="1" max="64" style="width:48px;padding:1px 4px" title="Wire strength m" />
+          <button class="sm sage-btn" id="btnWireCommit" disabled>Commit &#8594; Sel</button>
+          <button class="sm" id="btnWireCancel">Esc</button>
+        </div>
+
+        <div class="ghost-bar" id="ghostBar">
+          <span id="ghostLabel">Suggested Circuit Edit Preview</span>
+          <button class="sm sage-btn" id="btnAcceptGhost">Apply to Bench</button>
+          <button class="sm red-btn" id="btnDismissGhost">Dismiss</button>
+        </div>
+
+        <div class="curtain-overlay" id="curtainOverlay">
+          <div class="curtain-stamp" id="curtainStamp">BLACK-BOX CURTAIN · RECOVERING HIDDEN WIRES...</div>
+        </div>
+
+        <div class="legend-plate">
+          <span style="color:var(--sage)" data-tip="Green Push Wire (+1)|Pushes the target node UP. Click any wire badge to flip its type; scroll your mouse wheel on a badge to change its strength.">&#9473;&#9473;&#9654; +1 Push</span>
+          <span style="color:var(--nixie)" data-tip="Orange Divisive Brake (0)|Never pulls negative! Adds weight to the denominator to smoothly damp the target toward 0.">&#9548;&#9548;&#9515; 0 Brake</span>
+          <span style="color:var(--vermilion)" data-tip="Red Pull Wire (-1)|Actively pulls the target node down (and can flip it negative for clocks/oscillators).">&#9473;&#9473;&#9654; -1 Pull</span>
+          <span style="color:var(--brass)" data-tip="Brass AND-Diamond (A x B)|Multiplies 2 or 3 inputs together. If ANY connected input is 0, exact 0 passes through!">&#9670; AND</span>
+        </div>
+
+        <svg id="graphSvg">
+          <defs>
+            <pattern id="gridMinor" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(180,155,115,0.055)" stroke-width="0.7" />
+            </pattern>
+            <pattern id="gridMajor" width="120" height="120" patternUnits="userSpaceOnUse">
+              <rect width="120" height="120" fill="url(#gridMinor)" />
+              <path d="M 120 0 L 0 0 0 120" fill="none" stroke="rgba(201,162,89,0.11)" stroke-width="1" />
+            </pattern>
+            <marker id="arrPos" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#8ec07c" />
+            </marker>
+            <marker id="arrNeg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e05a47" />
+            </marker>
+            <marker id="arrShunt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <line x1="7" y1="1" x2="7" y2="9" stroke="#ff9429" stroke-width="2.4" />
+            </marker>
+            <marker id="arrGhost" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e9c46a" />
+            </marker>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#gridMajor)" />
+          <g id="viewport">
+            <g id="layerEdges"></g>
+            <g id="layerGhost"></g>
+            <g id="layerNodes"></g>
+            <g id="layerHandles"></g>
+          </g>
+        </svg>
+
+        <div class="probe-strip" id="probeStrip"></div>
+      </div>
+
+      <!-- DUAL PHOSPHOR CRTS -->
+      <div class="crt-bay">
+        <div class="crt-unit" id="crtScopeUnit">
+          <div class="crt-bezel-head">
+            <span>History Over Time · z(t)</span>
+            <div class="scope-leg" id="scopeLegend"></div>
+          </div>
+          <div class="crt-screen">
+            <svg id="scopeSvg" viewBox="0 0 560 190" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+        <div class="crt-unit" id="crtPhaseUnit">
+          <div class="crt-bezel-head">
+            <span id="lblCrtTitle">Next-Step Map · F(z) vs z</span>
+            <div style="display:flex;align-items:center;gap:4px">
+              <button class="sm active-toggle" id="btnModeReturn" data-tip="1D Next-Step Return Map|Pick any current value along the bottom and look up to the green curve to see where the node lands next tick. Click anywhere on the plot to drop z there!">1D Map</button>
+              <button class="sm" id="btnModePhase" data-tip="2D Basin Portrait|Shows which outcome wins from any starting pair of two nodes. Click anywhere in the square to test that starting pair!">2D Basins</button>
+              <select id="selPhaseY" style="display:none;font-size:10.5px;padding:1px 4px"></select>
+              <label style="font-size:10.5px;color:var(--muted)"><input type="checkbox" id="chkPosZoom" checked /> [0,1)</label>
+            </div>
+          </div>
+          <div class="crt-screen">
+            <svg id="phaseSvg" viewBox="0 0 460 190"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT INSTRUMENT RACK -->
+    <div class="rack" id="rightRack">
+      <div class="rtabs" id="rackTabs">
+        <button class="rtab active" data-tab="eq" data-spoke="core">Balance</button>
+        <button class="rtab" data-tab="steer" data-spoke="core">Steer</button>
+        <button class="rtab" data-tab="stress" data-spoke="core">Strain &amp; Rim</button>
+        <button class="rtab" data-tab="recovery" data-spoke="core">Wire Recovery</button>
+        <button class="rtab" data-tab="morph" data-spoke="core">Systems Zoo</button>
+        <!-- THEIA_SPOKE_TABS -->
+      </div>
+
+      <!-- TAB 1: BALANCE / EQUATION -->
+      <div class="rbody active" id="tab-eq" data-spoke="core">
+        <div class="module" id="modEquation">
+          <div class="mod-head">
+            <span id="selNodeTitle">Node [0]</span>
+            <span id="lblFired" style="font-family:var(--mono);font-size:10px">OFF</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px">
+            <div class="nixie-tube"><span class="nixie-digits" id="nixZ" style="font-size:18px">0.0000</span></div>
+            <div style="text-align:right;font-family:var(--mono);font-size:10.5px">
+              <div style="color:var(--muted)">Exact Fraction</div>
+              <div id="lblZFrac" style="color:var(--ivory);max-width:210px;overflow:hidden;text-overflow:ellipsis">0</div>
+            </div>
+          </div>
+          <div class="eq-plate" id="eqPlate"></div>
+          <div class="g3">
+            <div class="fld"><label>Name</label><input type="text" id="edLabel" /></div>
+            <div class="fld">
+              <label>Role</label>
+              <select id="edRole">
+                <option value="sensory">Input / Source</option>
+                <option value="memory">Memory Latch</option>
+                <option value="relay">Worker / Relay</option>
+                <option value="context">Brake / Context</option>
+                <option value="action">Output / Decision</option>
+                <option value="clock">Clock Phase</option>
+              </select>
+            </div>
+            <div class="fld"><label>Threshold &theta;</label><input type="number" id="edTheta" step="0.05" min="0.05" max="0.95" /></div>
+          </div>
+          <div class="g2">
+            <div class="fld"><label>Level z (fraction or decimal)</label><input type="text" id="edZ" /></div>
+            <div class="fld"><label>Outside Push u</label><input type="text" id="edU" /></div>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <input type="range" id="rngU" min="-4" max="4" step="0.05" value="0" style="flex:1;accent-color:var(--nixie)" />
+            <button class="sm" id="btnZeroU" title="Clear u on this node">u=0</button>
+            <button class="sm" id="btnZapZero" title="Drop z to 0">Wipe 0</button>
+            <button class="sm" id="btnZapSpike" title="Spike z to 0.99">Spike 1</button>
+            <button class="sm red-btn" id="btnDelNode" title="Delete selected node">Del</button>
+          </div>
+          <div id="readoutLedger"></div>
+        </div>
+
+        <div class="module">
+          <div class="mod-head">
+            <span>Incoming Wires to Selected Node</span>
+            <span id="lblEdgeCount" style="font-family:var(--mono);font-size:10px;color:var(--muted)">0 incoming</span>
+          </div>
+          <div id="edgeListBox"></div>
+          <div class="row" style="margin-top:7px;margin-bottom:0">
+            <select id="qSign" style="width:68px">
+              <option value="1">+1 Push</option>
+              <option value="0">0 Brake</option>
+              <option value="-1">-1 Pull</option>
+            </select>
+            <input type="number" id="qMult" value="4" min="1" max="64" style="width:46px" title="Strength m" />
+            <select id="qF1" style="flex:1"></select>
+            <select id="qF2" style="flex:1"></select>
+            <button class="sm sage-btn" id="btnQAdd">+ Wire</button>
+          </div>
+        </div>
+
+        <div class="module">
+          <div class="mod-head">
+            <span>Memory &amp; Fan-Out Health Check</span>
+            <button class="sm" id="btnRunInspect">Run Check</button>
+          </div>
+          <div id="auditGauges"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: STEER -->
+      <div class="rbody" id="tab-steer" data-spoke="core">
+        <div class="module">
+          <div class="mod-head"><span>1. Solve Outside Push Needed (1-Step Inverse)</span></div>
+          <div class="g3">
+            <div class="fld"><label>Target Node</label><select id="invTarget"></select></div>
+            <div class="fld"><label>Desired Level z*</label><input type="text" id="invZStar" value="3/4" /></div>
+            <div class="fld"><label>Positive Push Only</label><label style="margin-top:5px"><input type="checkbox" id="invPosOnly" checked /> u &ge; 0</label></div>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <button class="sm hot" id="btnSolveInv">Solve Exact Push u*</button>
+            <button class="sm sage-btn" id="btnApplyInv" disabled>Apply u* &amp; Step</button>
+          </div>
+          <div id="invVisualOut"></div>
+        </div>
+
+        <div class="module">
+          <div class="mod-head"><span>2. Auto-Design Zero-Side-Effect Wire Repair</span></div>
+          <div class="g3">
+            <div class="fld"><label>Target Node</label><select id="synTarget"></select></div>
+            <div class="fld">
+              <label>Goal</label>
+              <select id="synDir">
+                <option value="lift_ge">Lift &ge; &theta;</option>
+                <option value="veto_le">Brake &le; &theta;</option>
+              </select>
+            </div>
+            <div class="fld"><label>Goal Level &theta;</label><input type="text" id="synTheta" value="3/5" /></div>
+          </div>
+          <div class="g3">
+            <div class="fld"><label>Context Gate</label><select id="synGate"></select></div>
+            <div class="fld"><label>Upstream Relay</label><select id="synRelay"></select></div>
+            <div class="fld"><label>Horizon Ticks</label><input type="number" id="synSteps" value="3" min="1" max="10" /></div>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <label><input type="checkbox" id="synProt" checked /> Zero change when gate is OFF</label>
+            <button class="sm hot" id="btnSynth">Preview Repair on Bench</button>
+          </div>
+          <div id="synVisualOut"></div>
+        </div>
+
+        <div class="module">
+          <div class="mod-head"><span>3. Multi-Step Sensitivity &amp; Safety Snapshot</span></div>
+          <div class="row">
+            <select id="bpttTarget" style="flex:1"></select>
+            <button class="sm" id="btnRunBptt">4-Tick Sensitivity Map</button>
+            <button class="sm sage-btn" id="btnRunSafety">Safety Certificate</button>
+          </div>
+          <div id="steerOut"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: STRAIN & RIM (STRESS-RECOVERY PROFILE) -->
+      <div class="rbody" id="tab-stress" data-spoke="core">
+        <div class="module">
+          <div class="mod-head"><span>Calm &#8594; Strain &#8594; Recovery Spectroscopy</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:7px;line-height:1.4">
+            Tests how a circuit behaves under pressure and whether it recovers cleanly once pressure clears — separating true rest from hidden co-contraction lock-in.
+          </div>
+          <div class="g2">
+            <div class="fld"><label>Vital / Output Node</label><select id="stressTargetCoord"></select></div>
+            <div class="fld"><label>Strain Input Node</label><select id="stressStrainCoord"></select></div>
+          </div>
+          <div class="g3">
+            <div class="fld"><label>Demand Cue</label><select id="stressCueCoord"></select></div>
+            <div class="fld"><label>Scar / Brake Node</label><select id="stressScarCoord"></select></div>
+            <div class="fld"><label>Strain Push</label><input type="text" id="stressAmp" value="3/2" /></div>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <button class="sm hot" id="btnStressTime">Run 3-Phase Strain Test</button>
+            <button class="sm sage-btn" id="btnStressHeadroom">Sweep Tipping Headroom</button>
+            <button class="sm" id="btnStressProv">Memory Provenance</button>
+          </div>
+          <div id="stressVisualOut"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: HIDDEN ID / TOMOGRAPHY -->
+      <div class="rbody" id="tab-recovery" data-spoke="core">
+        <div class="module">
+          <div class="mod-head"><span>Recover Hidden Wires Behind a Curtain</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:7px;line-height:1.4">
+            Drops a curtain over the circuit and recovers every hidden non-negative wire from outside input/output behavior alone — or detects hidden feedback loops via blind Forest Tomography.
+          </div>
+          <div class="row">
+            <button class="sm hot" id="btnRunActiveRecovery">Drop Curtain &amp; Recover Wires</button>
+            <button class="sm" id="btnRunPassiveRecovery">Passive Watch-Only ID</button>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <button class="sm sage-btn" id="btnRunForestClean">Blind Forest Probe (Tree)</button>
+            <button class="sm" id="btnRunForestCycle">Blind Forest Probe (Hidden Loop)</button>
+          </div>
+          <div id="recoveryVisualOut"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CROSS-DOMAIN SYSTEMS ZOO -->
+      <div class="rbody" id="tab-morph" data-spoke="core">
+        <div class="module">
+          <div class="mod-head">
+            <span>Cross-Domain Systems Zoo (8 Disciplines)</span>
+            <span id="lblMorphFreeze" style="font-family:var(--mono);font-size:9.5px;color:var(--sage)">VERIFIED</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:7px;line-height:1.4">
+            Load real mechanisms from biology, ecology, grids, finance, and human organizations onto the bench, test <b>Matched Repair</b> vs. <b>Wrong-Medicine Backfire</b>, or run <b>Cross-Domain Twins</b> side by side.
+          </div>
+          <div class="fld">
+            <label>Filter by Structural Family (Morphology)</label>
+            <select id="selMorphCluster"><option value="ALL">All Structural Families</option></select>
+          </div>
+          <div class="fld">
+            <label>Select System</label>
+            <select id="selMorphSystem"></select>
+          </div>
+          <div class="row">
+            <button class="sm" id="btnMorphLoadCalm">Load Calm</button>
+            <button class="sm hot" id="btnMorphLoadStress">Load Stressed</button>
+            <button class="sm sage-btn" id="btnMorphLoadRepair">Matched Repair</button>
+            <button class="sm red-btn" id="btnMorphLoadWrong">Wrong Medicine!</button>
+          </div>
+          <div id="morphSystemOut"></div>
+        </div>
+
+        <div class="module">
+          <div class="mod-head"><span>Side-by-Side Cross-Domain Structural Twins</span></div>
+          <div class="fld">
+            <label>Twin Pair (Different Fields, Same Underlying Circuit)</label>
+            <select id="selMorphTwinPair">
+              <option value="bio_cytokine_immune_storm|fin_margin_firesale_spiral">Immune Cytokine Storm &harr; Financial Margin Fire-Sale</option>
+              <option value="eco_aquifer_drawdown|org_volunteer_commons_burnout">Over-Pumped Aquifer &harr; Burned-Out Volunteer Commons</option>
+              <option value="eng_power_grid_cascade|org_salaried_firm_silo">Power-Grid Overload Cascade &harr; Overloaded Corporate Hub</option>
+              <option value="fin_clearinghouse_gridlock|ai_recursive_swarm_loop">Clearinghouse Debt Gridlock &harr; Recursive Agent Loop</option>
+            </select>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <button class="sm" id="btnMorphCompareTwins">Compare Trajectories</button>
+            <button class="sm hot" id="btnMorphOverlayBench">Overlay Both Twins on Bench</button>
+            <button class="sm" id="btnMorphObstructions">Honest Limits</button>
+          </div>
+          <div id="morphTwinsOut"></div>
+        </div>
+      </div>
+
+      <!-- THEIA_SPOKE_DRAWERS -->
+    </div>
+  </div>
+</div>
+
+<!-- 1-PART-AT-A-TIME PROGRESSIVE SPOTLIGHT TOUR OVERLAY -->
+<div class="tour-shade" id="tourShadeT"></div>
+<div class="tour-shade" id="tourShadeB"></div>
+<div class="tour-shade" id="tourShadeL"></div>
+<div class="tour-shade" id="tourShadeR"></div>
+<div class="tour-ring" id="tourRing"></div>
+<div class="tour-card" id="tourCard">
+  <div class="tour-step-badge">
+    <span id="tourStepLbl">START HERE · PART 1 / 12</span>
+    <button class="sm" id="btnTourExit">Exit &#10005;</button>
+  </div>
+  <div class="tour-title" id="tourTitle"></div>
+  <div class="tour-body" id="tourBody"></div>
+  <div class="tour-try" id="tourTryBox" style="display:none">
+    <span id="tourTryText"></span>
+    <span style="display:flex;gap:4px;flex-shrink:0">
+      <button class="sm hot" id="btnTourTry"></button>
+      <button class="sm sage-btn" id="btnTourTry2" style="display:none"></button>
+    </span>
+  </div>
+  <div class="tour-nav">
+    <button class="sm" id="btnTourPrev">&#9664; Back</button>
+    <div class="tour-dots" id="tourDots"></div>
+    <button class="sm hot" id="btnTourNext">Next &#8594;</button>
+  </div>
+</div>
+
+<div class="tip-pop" id="tipPop"></div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+window.THEIA_SPOKE_META = /* THEIA_SPOKE_META_JSON */;
+/* THEIA_CORE_JS */
+/* THEIA_SPOKE_JS */
+</script>
+</body>
+</html>
